@@ -1,0 +1,110 @@
+openapi: 3.0.3
+info:
+  title: Сервис витрины товаров
+  description: REST API для каталога товаров — список с фильтрацией/поиском/сортировкой/пагинацией, карточка товара, категории.
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /products:
+    get:
+      summary: Список товаров
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+          description: точное совпадение категории
+        - name: search
+          in: query
+          schema: { type: string }
+          description: поиск по названию и описанию
+        - name: minPrice
+          in: query
+          schema: { type: number }
+        - name: maxPrice
+          in: query
+          schema: { type: number }
+        - name: inStock
+          in: query
+          schema: { type: boolean }
+        - name: tags
+          in: query
+          schema: { type: string }
+          description: список тегов через запятую, товар должен содержать все
+        - name: sortBy
+          in: query
+          schema: { type: string, enum: [price, rating, createdAt, title] }
+        - name: sortOrder
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        "200":
+          description: Страница товаров
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Product" }
+                  total: { type: integer }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+                  totalPages: { type: integer }
+        "400":
+          description: Некорректные параметры запроса
+  /products/categories:
+    get:
+      summary: Список уникальных категорий
+      responses:
+        "200":
+          description: Категории
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  categories:
+                    type: array
+                    items: { type: string }
+  /products/{id}:
+    get:
+      summary: Карточка товара
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Товар найден
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "404":
+          description: Товар не найден
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        category: { type: string }
+        price: { type: number }
+        currency: { type: string }
+        inStock: { type: boolean }
+        rating: { type: number }
+        imageUrl: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        createdAt: { type: string, format: date-time }
