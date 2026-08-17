@@ -81,6 +81,25 @@ def test_create_price_rounds_extra_decimals(client):
     assert response.json()["price"] == 10.13
 
 
+def test_create_price_rounding_to_zero_rejected(client):
+    # Регрессия: 0.001/0.004 округляются до 0.00 и должны отклоняться так же,
+    # как явный ноль — находка независимого аудита (2026-08-17).
+    for bad_price in (0.001, 0.004):
+        response = client.post("/products", json={"name": "X", "price": bad_price})
+        assert response.status_code == 400
+        body = response.json()
+        assert body["code"] == "VALIDATION_ERROR"
+        assert body["field"] == "price"
+
+
+def test_create_price_rounding_up_to_nonzero_accepted(client):
+    # Граница в другую сторону: 0.005/0.006 округляются до 0.01 — валидны.
+    for ok_price in (0.005, 0.006):
+        response = client.post("/products", json={"name": "X", "price": ok_price})
+        assert response.status_code == 201
+        assert response.json()["price"] == 0.01
+
+
 def test_create_name_empty_or_whitespace_rejected(client):
     for bad_name in ("", "   "):
         response = client.post("/products", json={"name": bad_name, "price": 10})

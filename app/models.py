@@ -29,9 +29,10 @@ class ProductCreate(BaseModel):
     @field_validator("price")
     @classmethod
     def validate_price(cls, value: float) -> float:
-        if value <= 0:
+        rounded = _round_price(value)
+        if rounded <= 0:
             raise ValueError("price must be greater than 0")
-        return _round_price(value)
+        return rounded
 
 
 class ProductUpdate(BaseModel):
@@ -51,9 +52,10 @@ class ProductUpdate(BaseModel):
     @field_validator("price")
     @classmethod
     def validate_price(cls, value: float) -> float:
-        if value <= 0:
+        rounded = _round_price(value)
+        if rounded <= 0:
             raise ValueError("price must be greater than 0")
-        return _round_price(value)
+        return rounded
 
 
 class Product(BaseModel):
